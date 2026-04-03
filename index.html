@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Even Without Meeting — You Became My World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@300;400&family=Lato:wght@100;300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #05030a;
+    --deep-purple: #0d0618;
+    --purple: #1a0a2e;
+    --violet: #2d1054;
+    --rose: #c0436a;
+    --blush: #e8759a;
+    --gold: #d4a853;
+    --soft-gold: #f0c97a;
+    --white: #f5eef8;
+    --cream: #fdf6ee;
+    --glow-pink: rgba(224, 100, 130, 0.6);
+    --glow-gold: rgba(212, 168, 83, 0.4);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Lato', sans-serif;
+    font-weight: 100;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--blush);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+    mix-blend-mode: screen;
+  }
+  #cursor-glow {
+    position: fixed;
+    width: 60px; height: 60px;
+    background: radial-gradient(circle, rgba(224,100,130,0.15), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.25s ease-out;
+  }
+
+  /* ── MUSIC TOGGLE ── */
+  #music-btn {
+    position: fixed;
+    top: 24px; right: 28px;
+    z-index: 1000;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--white);
+    font-family: 'Lato', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: none;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+  }
+  #music-btn:hover { background: rgba(224,100,130,0.15); border-color: var(--blush); }
+
+  /* ── PROGRESS BAR ── */
+  #progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    z-index: 1001;
+    transition: width 0.3s;
+    box-shadow: 0 0 8px var(--glow-pink);
+  }
+
+  /* ── CANVAS (particles) ── */
+  #star-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* ══════════════════════════════════════
+     SCENE 1 — OPENING
+  ══════════════════════════════════════ */
+  #scene-intro {
+    background: radial-gradient(ellipse at center, #0d0220 0%, var(--black) 70%);
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .intro-lines { position: relative; }
+
+  .intro-line {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+    color: var(--white);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  .intro-line.visible { opacity: 1; transform: translateY(0); }
+  .intro-line.last {
+    font-size: clamp(1.2rem, 3vw, 2.2rem);
+    color: var(--blush);
+    margin-top: 1rem;
+  }
+
+  .begin-btn {
+    margin-top: 60px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1s ease 0.3s, transform 1s ease 0.3s;
+    background: transparent;
+    border: 1px solid rgba(224,100,130,0.5);
+    color: var(--blush);
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 5px;
+    padding: 16px 44px;
+    border-radius: 50px;
+    cursor: none;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+  .begin-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(224,100,130,0.1), rgba(212,168,83,0.1));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .begin-btn:hover::before { opacity: 1; }
+  .begin-btn:hover { border-color: var(--blush); box-shadow: 0 0 30px rgba(224,100,130,0.2); }
+  .begin-btn.visible { opacity: 1; transform: translateY(0); }
+
+  /* ══════════════════════════════════════
+     SCENE 2 — CONNECTION
+  ══════════════════════════════════════ */
+  #scene-connection {
+    background: linear-gradient(180deg, var(--black) 0%, #0a0115 100%);
+    flex-direction: column;
+    gap: 60px;
+    padding: 80px 24px;
+  }
+
+  .chat-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 500px;
+    width: 100%;
+  }
+
+  .chat-bubble {
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: opacity 0.8s, transform 0.8s;
+    padding: 16px 24px;
+    border-radius: 20px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 15px;
+    letter-spacing: 0.05em;
+    line-height: 1.7;
+    max-width: 80%;
+    backdrop-filter: blur(10px);
+  }
+  .chat-bubble.visible { opacity: 1; transform: translateX(0); }
+  .chat-bubble.left {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    transform: translateX(-30px);
+  }
+  .chat-bubble.right {
+    background: rgba(192,67,106,0.15);
+    border: 1px solid rgba(224,100,130,0.25);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    transform: translateX(30px);
+    text-align: right;
+  }
+  .chat-bubble.right.visible { transform: translateX(0); }
+
+  .waveform {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 48px;
+    opacity: 0;
+    transition: opacity 1s;
+  }
+  .waveform.visible { opacity: 1; }
+  .wave-bar {
+    width: 3px;
+    background: linear-gradient(to top, var(--rose), var(--blush));
+    border-radius: 3px;
+    animation: wave 1.4s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%, 100% { height: 6px; }
+    50% { height: 32px; }
+  }
+
+  .section-text {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 1s, transform 1s;
+  }
+  .section-text.visible { opacity: 1; transform: translateY(0); }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--white);
+  }
+
+  /* ══════════════════════════════════════
+     SCENE 3 — LATE NIGHT
+  ══════════════════════════════════════ */
+  #scene-night {
+    background: radial-gradient(ellipse at 50% 20%, #0a0520 0%, #020108 60%);
+    flex-direction: column;
+    text-align: center;
+    gap: 40px;
+    padding: 80px 24px;
+  }
+
+  .moon {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fdf6ee, #d4a853 60%, #8a5a1a);
+    box-shadow: 0 0 40px rgba(212,168,83,0.3), 0 0 80px rgba(212,168,83,0.1);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 1.5s, transform 1.5s;
+    margin: 0 auto;
+    position: relative;
+  }
+  .moon::after {
+    content: '';
+    position: absolute;
+    top: 15px; left: 20px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.15);
+    box-shadow: 30px 5px 0 rgba(0,0,0,0.1), 10px 35px 0 rgba(0,0,0,0.08);
+  }
+  .moon.visible { opacity: 1; transform: translateY(0); }
+
+  .floating-words {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .float-word {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+    font-weight: 300;
+    color: rgba(245,238,248,0.8);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 1s, transform 1s;
+  }
+  .float-word.visible { opacity: 1; transform: translateY(0); }
+  .float-word:nth-child(2) { transition-delay: 0.3s; color: var(--blush); }
+  .float-word:nth-child(3) { transition-delay: 0.6s; color: rgba(245,238,248,0.6); font-size: clamp(1rem, 2.5vw, 1.8rem); }
+
+  /* ══════════════════════════════════════
+     SCENE 4 — BOND
+  ══════════════════════════════════════ */
+  #scene-bond {
+    background: linear-gradient(180deg, #020108 0%, #0a0118 50%, #05030a 100%);
+    flex-direction: column;
+    text-align: center;
+    gap: 50px;
+    padding: 80px 24px;
+  }
+
+  .connection-viz {
+    width: 300px;
+    height: 120px;
+    position: relative;
+    margin: 0 auto;
+    opacity: 0;
+    transition: opacity 1.5s;
+  }
+  .connection-viz.visible { opacity: 1; }
+  .conn-svg { width: 100%; height: 100%; }
+  .conn-dot {
+    fill: var(--blush);
+    filter: drop-shadow(0 0 8px var(--rose));
+  }
+  .conn-path {
+    fill: none;
+    stroke: url(#connGrad);
+    stroke-width: 1.5;
+    stroke-dasharray: 400;
+    stroke-dashoffset: 400;
+    transition: stroke-dashoffset 2s ease 0.5s;
+  }
+  .connection-viz.visible .conn-path { stroke-dashoffset: 0; }
+
+  .pulse-ring {
+    fill: none;
+    stroke: var(--blush);
+    stroke-width: 1;
+    opacity: 0;
+    animation: pulse-ring 2s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0% { r: 8; opacity: 0.8; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  .bond-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .bond-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.4rem, 3.2vw, 2.4rem);
+    font-weight: 300;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 1s, transform 1s;
+  }
+  .bond-line.visible { opacity: 1; transform: scale(1); }
+  .bond-line:nth-child(2) { transition-delay: 0.4s; color: var(--blush); }
+  .bond-line:nth-child(3) { transition-delay: 0.8s; font-style: normal; font-size: clamp(1rem, 2vw, 1.6rem); color: rgba(245,238,248,0.6); }
+
+  /* ══════════════════════════════════════
+     SCENE 5 — DISTANCE
+  ══════════════════════════════════════ */
+  #scene-distance {
+    background: radial-gradient(ellipse at center, #060d1f 0%, var(--black) 70%);
+    flex-direction: column;
+    text-align: center;
+    gap: 50px;
+    padding: 80px 24px;
+  }
+
+  .map-viz {
+    width: min(400px, 90vw);
+    height: 200px;
+    position: relative;
+    opacity: 0;
+    transition: opacity 1.5s;
+  }
+  .map-viz.visible { opacity: 1; }
+  .map-svg { width: 100%; height: 100%; }
+
+  .glow-point {
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+
+  .arc-path {
+    fill: none;
+    stroke: url(#arcGrad);
+    stroke-width: 1;
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    transition: stroke-dashoffset 2.5s ease 0.5s;
+  }
+  .map-viz.visible .arc-path { stroke-dashoffset: 0; }
+
+  .travel-dot {
+    opacity: 0;
+    transition: opacity 0.5s ease 3s;
+  }
+  .map-viz.visible .travel-dot { opacity: 1; }
+
+  .distance-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .dist-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.3rem, 3vw, 2.2rem);
+    font-weight: 300;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 1s, transform 1s;
+  }
+  .dist-line.visible { opacity: 1; transform: translateY(0); }
+  .dist-line:nth-child(2) { transition-delay: 0.4s; color: var(--blush); font-size: clamp(1rem, 2vw, 1.5rem); }
+  .dist-line:nth-child(3) { transition-delay: 0.8s; color: var(--soft-gold); }
+
+  /* ══════════════════════════════════════
+     SCENE 6 — LOVE LETTER
+  ══════════════════════════════════════ */
+  #scene-letter {
+    background: linear-gradient(135deg, #0a0115 0%, #080012 50%, #05030a 100%);
+    padding: 80px 24px;
+  }
+
+  .letter-card {
+    max-width: 600px;
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212,168,83,0.2);
+    border-radius: 4px;
+    padding: clamp(36px, 6vw, 64px);
+    position: relative;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1.2s, transform 1.2s;
+    box-shadow: 0 0 60px rgba(212,168,83,0.05), inset 0 0 40px rgba(212,168,83,0.02);
+  }
+  .letter-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 40px; right: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .letter-card.visible { opacity: 1; transform: translateY(0); }
+
+  .letter-header {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    display: block;
+  }
+
+  .letter-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+    font-weight: 300;
+    line-height: 2;
+    color: rgba(245,238,248,0.85);
+  }
+
+  .typed-text::after {
+    content: '|';
+    animation: blink 0.8s step-end infinite;
+    color: var(--blush);
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .letter-signature {
+    margin-top: 36px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--blush);
+    text-align: right;
+    opacity: 0;
+    transition: opacity 1s ease 2s;
+  }
+  .letter-card.visible .letter-signature { opacity: 1; }
+
+  /* ══════════════════════════════════════
+     SCENE 7 — PROPOSAL
+  ══════════════════════════════════════ */
+  #scene-proposal {
+    background: radial-gradient(ellipse at center, #1a0530 0%, #080012 50%, var(--black) 100%);
+    flex-direction: column;
+    text-align: center;
+    gap: 50px;
+    padding: 80px 24px;
+    position: relative;
+  }
+
+  .proposal-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 700px;
+  }
+  .prop-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1.2s, transform 1.2s;
+  }
+  .prop-line:nth-child(1) { font-size: clamp(1.4rem, 3.5vw, 2.6rem); }
+  .prop-line:nth-child(2) { font-size: clamp(1.4rem, 3.5vw, 2.6rem); transition-delay: 0.5s; color: var(--blush); }
+  .prop-line:nth-child(3) {
+    font-size: clamp(2rem, 5vw, 4rem);
+    transition-delay: 1s;
+    font-weight: 400;
+    color: var(--soft-gold);
+    text-shadow: 0 0 40px rgba(212,168,83,0.4);
+  }
+  .prop-line.visible { opacity: 1; transform: translateY(0); }
+
+  .answer-buttons {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1s ease 1.5s, transform 1s ease 1.5s;
+  }
+  .answer-buttons.visible { opacity: 1; transform: translateY(0); }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--rose), #a03060);
+    border: none;
+    color: white;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    padding: 18px 52px;
+    border-radius: 50px;
+    cursor: none;
+    box-shadow: 0 0 30px rgba(192,67,106,0.3);
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+  .btn-yes:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 50px rgba(192,67,106,0.5);
+  }
+
+  .btn-no {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.4);
+    font-family: 'Lato', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 16px 36px;
+    border-radius: 50px;
+    cursor: none;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    position: absolute;
+  }
+
+  /* ══════════════════════════════════════
+     SCENE 8 — CELEBRATION
+  ══════════════════════════════════════ */
+  #scene-yes {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #1a0530 0%, var(--black) 70%);
+    z-index: 500;
+    flex-direction: column;
+    text-align: center;
+    gap: 30px;
+    padding: 40px 24px;
+  }
+  #scene-yes.active { display: flex; }
+
+  .yes-message {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-weight: 300;
+    color: var(--blush);
+    opacity: 0;
+    animation: fadeInUp 1s ease 0.5s forwards;
+  }
+  .yes-sub {
+    font-family: 'Lato', sans-serif;
+    font-weight: 100;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    letter-spacing: 3px;
+    color: rgba(245,238,248,0.6);
+    opacity: 0;
+    animation: fadeInUp 1s ease 1.2s forwards;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── CONFETTI ── */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    pointer-events: none;
+    z-index: 600;
+    border-radius: 50%;
+  }
+
+  /* ── FLOATING HEARTS ── */
+  .heart-float {
+    position: fixed;
+    pointer-events: none;
+    z-index: 599;
+    font-size: 24px;
+    animation: floatUp 3s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translateY(-200px) rotate(20deg) scale(0.5); }
+  }
+
+  /* ── RING ICON ── */
+  .ring-icon {
+    font-size: 80px;
+    opacity: 0;
+    animation: ringAppear 1.5s ease 0.2s forwards;
+    filter: drop-shadow(0 0 20px rgba(212,168,83,0.5));
+  }
+  @keyframes ringAppear {
+    0% { opacity: 0; transform: scale(0) rotate(-30deg); }
+    60% { transform: scale(1.2) rotate(5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  /* ── SCROLLING NAV DOTS ── */
+  #nav-dots {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 100;
+  }
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: all 0.3s;
+    cursor: none;
+  }
+  .nav-dot.active { background: var(--blush); box-shadow: 0 0 8px var(--glow-pink); transform: scale(1.4); }
+
+  /* ── UTILITIES ── */
+  .text-center { text-align: center; }
+  .mt-8 { margin-top: 8px; }
+  .gold { color: var(--gold); }
+
+  /* ── HEARTBEAT ── */
+  .heartbeat {
+    display: inline-block;
+    animation: heartbeat 1.4s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.15); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    56% { transform: scale(1); }
+  }
+
+  /* ── SECTION DIVIDER ── */
+  .divider {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    margin: 0 auto;
+    opacity: 0;
+    transition: opacity 1s;
+  }
+  .divider.visible { opacity: 0.5; }
+
+  /* ── GLOWING ORBS ── */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    opacity: 0.12;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    #nav-dots { display: none; }
+    .chat-container { padding: 0 8px; }
+    .letter-card { padding: 28px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-glow"></div>
+
+<!-- Progress bar -->
+<div id="progress"></div>
+
+<!-- Music -->
+<button id="music-btn">♪ Mute</button>
+
+<!-- Nav dots -->
+<div id="nav-dots">
+  <div class="nav-dot active" data-section="0"></div>
+  <div class="nav-dot" data-section="1"></div>
+  <div class="nav-dot" data-section="2"></div>
+  <div class="nav-dot" data-section="3"></div>
+  <div class="nav-dot" data-section="4"></div>
+  <div class="nav-dot" data-section="5"></div>
+  <div class="nav-dot" data-section="6"></div>
+</div>
+
+<!-- Star canvas -->
+<canvas id="star-canvas"></canvas>
+
+<!-- ══════════ SCENE 1 ══════════ -->
+<section class="section" id="scene-intro">
+  <div class="orb" style="width:400px;height:400px;background:var(--violet);top:-100px;left:-100px;"></div>
+  <div class="orb" style="width:300px;height:300px;background:#1a0a2e;bottom:-50px;right:-50px;"></div>
+  <div class="intro-lines" id="intro-lines">
+    <span class="intro-line" id="line1">We never met…</span>
+    <span class="intro-line" id="line2">No first glance…</span>
+    <span class="intro-line" id="line3">No touch…</span>
+    <span class="intro-line last" id="line4">But somehow… you became everything.</span>
+  </div>
+  <button class="begin-btn" id="begin-btn">Begin Our Story</button>
+</section>
+
+<!-- ══════════ SCENE 2 ══════════ -->
+<section class="section" id="scene-connection" style="display:none;">
+  <div class="orb" style="width:350px;height:350px;background:#1a0a2e;top:0;right:-100px;"></div>
+  <div class="section-text">
+    <span class="section-label">Chapter I</span>
+    <h2 class="section-title">It started with a simple hello…<br><span style="color:var(--blush);font-size:0.75em">Then hours felt like minutes…</span></h2>
+  </div>
+  <div class="waveform" id="waveform">
+    <!-- bars generated by JS -->
+  </div>
+  <div class="chat-container" id="chat-container">
+    <div class="chat-bubble left">"Hey… are you awake?"</div>
+    <div class="chat-bubble right">"Always, for you."</div>
+    <div class="chat-bubble left">"Tell me something no one knows about you."</div>
+    <div class="chat-bubble right">"I've been waiting for someone to ask that… <span class="heartbeat">♥</span>"</div>
+  </div>
+</section>
+
+<!-- ══════════ SCENE 3 ══════════ -->
+<section class="section" id="scene-night" style="display:none;">
+  <div class="moon" id="moon"></div>
+  <div class="floating-words" id="floating-words">
+    <div class="float-word">Late nights…</div>
+    <div class="float-word">Deep talks…</div>
+    <div class="float-word">Laughs, silence, everything in between…</div>
+  </div>
+  <div class="section-text" id="night-text" style="margin-top:16px;">
+    <span class="section-label">Chapter II — Late Night Talks</span>
+  </div>
+</section>
+
+<!-- ══════════ SCENE 4 ══════════ -->
+<section class="section" id="scene-bond" style="display:none;">
+  <div class="orb" style="width:500px;height:500px;background:#0d0226;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.2;"></div>
+  <div class="connection-viz" id="conn-viz">
+    <svg class="conn-svg" viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="connGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#c0436a"/>
+          <stop offset="50%" stop-color="#d4a853"/>
+          <stop offset="100%" stop-color="#c0436a"/>
+        </linearGradient>
+      </defs>
+      <circle class="conn-dot pulse-ring" cx="30" cy="60" r="8"/>
+      <circle class="conn-dot" cx="30" cy="60" r="6"/>
+      <path class="conn-path" d="M30,60 Q150,10 270,60"/>
+      <path class="conn-path" d="M30,60 Q150,110 270,60" style="stroke-dasharray:400;stroke-dashoffset:400;stroke:url(#connGrad);opacity:0.3"/>
+      <circle class="conn-dot pulse-ring" cx="270" cy="60" r="8" style="animation-delay:0.7s"/>
+      <circle class="conn-dot" cx="270" cy="60" r="6"/>
+      <text x="18" y="90" font-family="Lato" font-size="8" fill="rgba(245,238,248,0.4)">You</text>
+      <text x="256" y="90" font-family="Lato" font-size="8" fill="rgba(245,238,248,0.4)">Me</text>
+    </svg>
+  </div>
+  <div class="bond-lines" id="bond-lines">
+    <div class="bond-line">Distance didn't stop us…</div>
+    <div class="bond-line">It made us stronger.</div>
+    <div class="bond-line">I felt you… without ever seeing you.</div>
+  </div>
+  <div class="section-text" id="bond-text">
+    <span class="section-label">Chapter III — The Bond</span>
+  </div>
+</section>
+
+<!-- ══════════ SCENE 5 ══════════ -->
+<section class="section" id="scene-distance" style="display:none;">
+  <div class="section-text" id="dist-header">
+    <span class="section-label">Chapter IV — Distance &amp; Promise</span>
+  </div>
+  <div class="map-viz" id="map-viz">
+    <svg class="map-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#c0436a" stop-opacity="0.8"/>
+          <stop offset="50%" stop-color="#d4a853" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#c0436a" stop-opacity="0.8"/>
+        </linearGradient>
+        <radialGradient id="dotGlow1">
+          <stop offset="0%" stop-color="#e8759a" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#c0436a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="dotGlow2">
+          <stop offset="0%" stop-color="#f0c97a" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#d4a853" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <!-- Subtle grid lines -->
+      <line x1="0" y1="100" x2="400" y2="100" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+      <line x1="200" y1="0" x2="200" y2="200" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+      <!-- Arc path -->
+      <path class="arc-path" d="M80,130 Q200,20 320,130"/>
+      <!-- Point 1 — You -->
+      <circle cx="80" cy="130" r="24" fill="url(#dotGlow1)" opacity="0.3"/>
+      <circle cx="80" cy="130" r="6" fill="#e8759a" class="glow-point" style="color:#e8759a"/>
+      <text x="68" y="158" font-family="'Lato'" font-size="9" fill="rgba(245,238,248,0.5)" letter-spacing="1">YOU</text>
+      <!-- Point 2 — Me -->
+      <circle cx="320" cy="130" r="24" fill="url(#dotGlow2)" opacity="0.3"/>
+      <circle cx="320" cy="130" r="6" fill="#f0c97a" class="glow-point" style="color:#f0c97a"/>
+      <text x="310" y="158" font-family="'Lato'" font-size="9" fill="rgba(245,238,248,0.5)" letter-spacing="1">ME</text>
+      <!-- Travelling dot -->
+      <circle class="travel-dot" r="4" fill="white">
+        <animateMotion dur="4s" repeatCount="indefinite" path="M80,130 Q200,20 320,130"/>
+      </circle>
+    </svg>
+  </div>
+  <div class="distance-lines" id="dist-lines">
+    <div class="dist-line">Miles apart…</div>
+    <div class="dist-line">But closer than anyone ever was.</div>
+    <div class="dist-line">One day… I will meet you.</div>
+  </div>
+</section>
+
+<!-- ══════════ SCENE 6 ══════════ -->
+<section class="section" id="scene-letter" style="display:none;">
+  <div class="orb" style="width:400px;height:400px;background:#1a0a2e;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.15;filter:blur(100px);"></div>
+  <div class="letter-card" id="letter-card">
+    <span class="letter-header">A Letter From My Heart</span>
+    <p class="letter-body">
+      <span class="typed-text" id="typed-text"></span>
+    </p>
+    <div class="letter-signature">— Forever Yours 💌</div>
+  </div>
+</section>
+
+<!-- ══════════ SCENE 7 — PROPOSAL ══════════ -->
+<section class="section" id="scene-proposal" style="display:none;">
+  <div class="orb" style="width:600px;height:600px;background:#1a0526;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.3;"></div>
+  <div class="proposal-lines" id="proposal-lines">
+    <div class="prop-line">I may not have held your hand yet…</div>
+    <div class="prop-line">But I have held your heart.</div>
+    <div class="prop-line">Will you be mine forever? 💍</div>
+  </div>
+  <div class="answer-buttons" id="answer-buttons">
+    <button class="btn-yes" id="btn-yes">Yes, Forever 💖</button>
+    <button class="btn-no" id="btn-no">No 😢</button>
+  </div>
+</section>
+
+<!-- ══════════ SCENE 8 — CELEBRATION ══════════ -->
+<div id="scene-yes" class="section">
+  <div class="ring-icon">💍</div>
+  <div class="yes-message">I knew you'd say yes… 💖</div>
+  <div class="yes-sub">I can't wait to finally meet you ❤️</div>
+</div>
+
+<!-- ══════════ AUDIO ══════════ -->
+<audio id="bg-music" loop>
+  <!-- We generate music via WebAudio API -->
+</audio>
+
+<script>
+/* ══════════════════════════════════════════════
+   CURSOR
+══════════════════════════════════════════════ */
+const cursor = document.getElementById('cursor');
+const cursorGlow = document.getElementById('cursor-glow');
+let mx = -100, my = -100, gx = -100, gy = -100;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+function animateCursor() {
+  gx += (mx - gx) * 0.08;
+  gy += (my - gy) * 0.08;
+  cursorGlow.style.left = gx + 'px';
+  cursorGlow.style.top = gy + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+/* ══════════════════════════════════════════════
+   STAR / PARTICLE CANVAS
+══════════════════════════════════════════════ */
+const canvas = document.getElementById('star-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [], particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Stars
+for (let i = 0; i < 200; i++) {
+  stars.push({
+    x: Math.random() * W, y: Math.random() * H,
+    r: Math.random() * 1.4 + 0.2,
+    a: Math.random(),
+    speed: Math.random() * 0.3 + 0.1,
+    twinkle: Math.random() * Math.PI * 2
+  });
+}
+
+// Floating particles
+for (let i = 0; i < 40; i++) {
+  particles.push({
+    x: Math.random() * W, y: Math.random() * H,
+    r: Math.random() * 2 + 1,
+    vx: (Math.random() - 0.5) * 0.2,
+    vy: -Math.random() * 0.3 - 0.1,
+    a: Math.random() * 0.5 + 0.1,
+    hue: Math.random() > 0.5 ? '#c0436a' : '#d4a853'
+  });
+}
+
+let t = 0;
+function drawStars() {
+  ctx.clearRect(0, 0, W, H);
+  t += 0.01;
+  // Draw stars
+  stars.forEach(s => {
+    s.twinkle += s.speed * 0.02;
+    const alpha = s.a * (0.6 + 0.4 * Math.sin(s.twinkle));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(245,238,248,${alpha})`;
+    ctx.fill();
+  });
+  // Draw particles
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+    if (p.x < -10) p.x = W + 10;
+    if (p.x > W + 10) p.x = -10;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.hue;
+    ctx.globalAlpha = p.a * 0.4;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ══════════════════════════════════════════════
+   WEB AUDIO — Ambient music
+══════════════════════════════════════════════ */
+let audioCtx, masterGain, musicStarted = false, muted = false;
+const notes = [261.63, 293.66, 329.63, 392, 440, 523.25]; // C major pentatonic-ish
+
+function startMusic() {
+  if (musicStarted) return;
+  musicStarted = true;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.08;
+  masterGain.connect(audioCtx.destination);
+  playAmbient();
+}
+
+function playAmbient() {
+  if (!audioCtx) return;
+  // Pad drone
+  function pad(freq, vol, dur) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 800;
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+    gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 2);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + dur - 1);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
+  // Low drone
+  pad(65.41, 0.3, 20);  // C2
+  pad(130.81, 0.15, 20); // C3
+
+  // Melody notes
+  const melody = [
+    { n: 261.63, t: 0 }, { n: 329.63, t: 2 }, { n: 392, t: 4 },
+    { n: 440, t: 6 }, { n: 392, t: 8 }, { n: 329.63, t: 10 },
+    { n: 261.63, t: 12 }, { n: 293.66, t: 14 }, { n: 329.63, t: 16 }
+  ];
+  melody.forEach(m => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = m.n;
+    osc.connect(gain);
+    gain.connect(masterGain);
+    gain.gain.setValueAtTime(0, audioCtx.currentTime + m.t);
+    gain.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + m.t + 0.3);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + m.t + 1.8);
+    osc.start(audioCtx.currentTime + m.t);
+    osc.stop(audioCtx.currentTime + m.t + 2);
+  });
+  // Loop
+  setTimeout(playAmbient, 18000);
+}
+
+const musicBtn = document.getElementById('music-btn');
+musicBtn.addEventListener('click', () => {
+  if (!musicStarted) { startMusic(); muted = false; musicBtn.textContent = '♪ Mute'; return; }
+  muted = !muted;
+  masterGain.gain.value = muted ? 0 : 0.08;
+  musicBtn.textContent = muted ? '♪ Unmute' : '♪ Mute';
+});
+
+/* ══════════════════════════════════════════════
+   WAVEFORM BARS
+══════════════════════════════════════════════ */
+const waveformEl = document.getElementById('waveform');
+for (let i = 0; i < 28; i++) {
+  const bar = document.createElement('div');
+  bar.className = 'wave-bar';
+  bar.style.animationDelay = (i * 0.07) + 's';
+  bar.style.height = (Math.random() * 20 + 6) + 'px';
+  waveformEl.appendChild(bar);
+}
+
+/* ══════════════════════════════════════════════
+   SECTION SYSTEM
+══════════════════════════════════════════════ */
+const sectionIds = [
+  'scene-intro', 'scene-connection', 'scene-night',
+  'scene-bond', 'scene-distance', 'scene-letter', 'scene-proposal'
+];
+let currentSection = 0;
+let animating = false;
+
+function showSection(idx) {
+  if (idx === currentSection || animating) return;
+  animating = true;
+  const current = document.getElementById(sectionIds[currentSection]);
+  const next = document.getElementById(sectionIds[idx]);
+
+  // Fade out current
+  current.style.transition = 'opacity 0.6s ease';
+  current.style.opacity = '0';
+  setTimeout(() => {
+    current.style.display = 'none';
+    current.style.opacity = '';
+    current.style.transition = '';
+    next.style.display = 'flex';
+    next.style.opacity = '0';
+    next.style.transition = 'opacity 0.8s ease';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        next.style.opacity = '1';
+        currentSection = idx;
+        updateNavDots();
+        setTimeout(() => {
+          next.style.transition = '';
+          animateSection(idx);
+          animating = false;
+        }, 800);
+      });
+    });
+  }, 600);
+}
+
+function animateSection(idx) {
+  if (idx === 1) animateConnection();
+  if (idx === 2) animateNight();
+  if (idx === 3) animateBond();
+  if (idx === 4) animateDistance();
+  if (idx === 5) animateLetter();
+  if (idx === 6) animateProposal();
+}
+
+function updateNavDots() {
+  document.querySelectorAll('.nav-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentSection);
+  });
+}
+document.querySelectorAll('.nav-dot').forEach(d => {
+  d.addEventListener('click', () => showSection(+d.dataset.section));
+});
+
+/* ══════════════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════════════ */
+function updateProgress() {
+  const pct = ((currentSection) / (sectionIds.length - 1)) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+}
+setInterval(updateProgress, 300);
+
+/* ══════════════════════════════════════════════
+   SCENE 1 — INTRO ANIMATIONS
+══════════════════════════════════════════════ */
+function startIntro() {
+  const lines = ['line1','line2','line3','line4'];
+  lines.forEach((id, i) => {
+    setTimeout(() => {
+      document.getElementById(id).classList.add('visible');
+    }, 800 + i * 1200);
+  });
+  setTimeout(() => {
+    document.getElementById('begin-btn').classList.add('visible');
+  }, 5800);
+}
+startIntro();
+
+document.getElementById('begin-btn').addEventListener('click', () => {
+  startMusic();
+  showSection(1);
+});
+
+/* ══════════════════════════════════════════════
+   SCENE 2 — CONNECTION
+══════════════════════════════════════════════ */
+function animateConnection() {
+  const wv = document.getElementById('waveform');
+  const sectionText = document.querySelector('#scene-connection .section-text');
+  const bubbles = document.querySelectorAll('#chat-container .chat-bubble');
+  setTimeout(() => wv.classList.add('visible'), 300);
+  setTimeout(() => sectionText.classList.add('visible'), 600);
+  bubbles.forEach((b, i) => {
+    setTimeout(() => b.classList.add('visible'), 1200 + i * 700);
+  });
+  // Auto advance after 7s
+  setTimeout(() => showSection(2), 9000);
+}
+
+/* ══════════════════════════════════════════════
+   SCENE 3 — NIGHT
+══════════════════════════════════════════════ */
+function animateNight() {
+  document.getElementById('moon').classList.add('visible');
+  const words = document.querySelectorAll('#floating-words .float-word');
+  words.forEach((w, i) => {
+    setTimeout(() => w.classList.add('visible'), 600 + i * 800);
+  });
+  document.getElementById('night-text').classList.add('visible');
+  setTimeout(() => showSection(3), 8000);
+}
+
+/* ══════════════════════════════════════════════
+   SCENE 4 — BOND
+══════════════════════════════════════════════ */
+function animateBond() {
+  document.getElementById('conn-viz').classList.add('visible');
+  const lines = document.querySelectorAll('#bond-lines .bond-line');
+  lines.forEach((l, i) => {
+    setTimeout(() => l.classList.add('visible'), 800 + i * 600);
+  });
+  document.getElementById('bond-text').classList.add('visible');
+  setTimeout(() => showSection(4), 8000);
+}
+
+/* ══════════════════════════════════════════════
+   SCENE 5 — DISTANCE
+══════════════════════════════════════════════ */
+function animateDistance() {
+  document.getElementById('dist-header').classList.add('visible');
+  document.getElementById('map-viz').classList.add('visible');
+  const lines = document.querySelectorAll('#dist-lines .dist-line');
+  lines.forEach((l, i) => {
+    setTimeout(() => l.classList.add('visible'), 1000 + i * 700);
+  });
+  setTimeout(() => showSection(5), 9000);
+}
+
+/* ══════════════════════════════════════════════
+   SCENE 6 — LETTER (typing effect)
+══════════════════════════════════════════════ */
+const letterText = `I never imagined that a stranger across the screen
+could feel more real than anyone I've ever known.
+
+You made silence feel like a conversation.
+You made distance feel like nothing.
+
+Every "good morning" from you was a reason to smile.
+Every "good night" felt like a promise.
+
+I don't know how it happened — but I know it's real.
+What we have… it defies every ordinary story.
+
+And I wouldn't trade a single late night,
+a single voice note, a single moment with you
+for anything in this world.`;
+
+let typeIdx = 0;
+let typeInterval;
+
+function animateLetter() {
+  const card = document.getElementById('letter-card');
+  const typed = document.getElementById('typed-text');
+  setTimeout(() => {
+    card.classList.add('visible');
+    setTimeout(() => {
+      typeInterval = setInterval(() => {
+        if (typeIdx < letterText.length) {
+          typed.textContent = letterText.slice(0, ++typeIdx);
+        } else {
+          clearInterval(typeInterval);
+          typed.classList.remove('typed-text');
+          // Remove cursor after typing done
+        }
+      }, 28);
+    }, 600);
+  }, 300);
+  // Auto advance
+  setTimeout(() => showSection(6), 16000);
+}
+
+/* ══════════════════════════════════════════════
+   SCENE 7 — PROPOSAL
+══════════════════════════════════════════════ */
+function animateProposal() {
+  const lines = document.querySelectorAll('#proposal-lines .prop-line');
+  lines.forEach((l, i) => {
+    setTimeout(() => l.classList.add('visible'), 600 + i * 900);
+  });
+  setTimeout(() => {
+    document.getElementById('answer-buttons').classList.add('visible');
+  }, 3200);
+}
+
+/* ══════════════════════════════════════════════
+   NO BUTTON — runs away
+══════════════════════════════════════════════ */
+const btnNo = document.getElementById('btn-no');
+let noClicks = 0;
+
+function moveBtn() {
+  const container = document.getElementById('scene-proposal');
+  const rect = container.getBoundingClientRect();
+  const bw = btnNo.offsetWidth, bh = btnNo.offsetHeight;
+  const maxX = rect.width - bw - 20;
+  const maxY = rect.height - bh - 20;
+  const rx = Math.random() * maxX;
+  const ry = Math.random() * maxY;
+  btnNo.style.position = 'absolute';
+  btnNo.style.left = rx + 'px';
+  btnNo.style.top = ry + 'px';
+  noClicks++;
+  if (noClicks >= 3) {
+    btnNo.style.display = 'none';
+  }
+}
+btnNo.addEventListener('mouseover', moveBtn);
+btnNo.addEventListener('touchstart', moveBtn);
+
+/* ══════════════════════════════════════════════
+   YES BUTTON — CELEBRATION
+══════════════════════════════════════════════ */
+document.getElementById('btn-yes').addEventListener('click', () => {
+  startMusic();
+  playChime();
+  // Show celebration screen
+  document.getElementById('scene-proposal').style.display = 'none';
+  document.getElementById('scene-yes').classList.add('active');
+  // Nav dots
+  document.querySelectorAll('.nav-dot').forEach(d => d.classList.remove('active'));
+  // Launch effects
+  launchConfetti();
+  launchHearts();
+  setTimeout(launchHearts, 1000);
+  setTimeout(launchHearts, 2000);
+});
+
+/* ══════════════════════════════════════════════
+   CONFETTI
+══════════════════════════════════════════════ */
+const confettiColors = ['#c0436a','#e8759a','#d4a853','#f0c97a','#ffffff','#9b59b6','#ff69b4'];
+function launchConfetti() {
+  for (let i = 0; i < 120; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `
+        left: ${Math.random() * 100}vw;
+        top: -10px;
+        background: ${confettiColors[Math.floor(Math.random() * confettiColors.length)]};
+        width: ${Math.random() * 10 + 4}px;
+        height: ${Math.random() * 10 + 4}px;
+        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        animation: confettiFall ${Math.random() * 2 + 2}s ease-in forwards;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+// Inject confetti keyframes
+const style = document.createElement('style');
+style.textContent = `
+@keyframes confettiFall {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(${Math.random()*720}deg); opacity: 0; }
+}`;
+document.head.appendChild(style);
+
+/* ══════════════════════════════════════════════
+   FLOATING HEARTS
+══════════════════════════════════════════════ */
+function launchHearts() {
+  const heartEmojis = ['💖','💕','💗','💓','❤️','💞'];
+  for (let i = 0; i < 15; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'heart-float';
+      h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+      h.style.cssText = `
+        left: ${Math.random() * 100}vw;
+        bottom: ${Math.random() * 20 + 5}vh;
+        font-size: ${Math.random() * 24 + 16}px;
+        animation-delay: ${Math.random() * 0.5}s;
+        animation-duration: ${Math.random() * 2 + 2}s;
+      `;
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 5000);
+    }, i * 150);
+  }
+}
+
+/* ══════════════════════════════════════════════
+   CHIME SOUND ON YES
+══════════════════════════════════════════════ */
+function playChime() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const freqs = [523.25, 659.25, 783.99, 1046.5];
+  freqs.forEach((f, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = f;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    gain.gain.setValueAtTime(0, audioCtx.currentTime + i * 0.15);
+    gain.gain.linearRampToValueAtTime(0.25, audioCtx.currentTime + i * 0.15 + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.15 + 1.5);
+    osc.start(audioCtx.currentTime + i * 0.15);
+    osc.stop(audioCtx.currentTime + i * 0.15 + 1.5);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   KEYBOARD / SCROLL NAVIGATION
+══════════════════════════════════════════════ */
+let lastScroll = 0;
+window.addEventListener('wheel', e => {
+  const now = Date.now();
+  if (now - lastScroll < 1200) return;
+  lastScroll = now;
+  if (e.deltaY > 40 && currentSection < sectionIds.length - 1) {
+    showSection(currentSection + 1);
+  } else if (e.deltaY < -40 && currentSection > 0) {
+    showSection(currentSection - 1);
+  }
+}, { passive: true });
+
+// Touch support
+let touchStartY = 0;
+window.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchend', e => {
+  const dy = touchStartY - e.changedTouches[0].clientY;
+  const now = Date.now();
+  if (now - lastScroll < 1200) return;
+  lastScroll = now;
+  if (dy > 50 && currentSection < sectionIds.length - 1) showSection(currentSection + 1);
+  else if (dy < -50 && currentSection > 0) showSection(currentSection - 1);
+}, { passive: true });
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') showSection(Math.min(currentSection + 1, sectionIds.length - 1));
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') showSection(Math.max(currentSection - 1, 0));
+});
+
+</script>
+</body>
+</html>
